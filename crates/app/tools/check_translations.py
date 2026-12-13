@@ -7,22 +7,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 CATALOG = ROOT / "crates/app/locales/en.json"
 APP = ROOT / "crates/app/src"
+# Crates whose text never reaches the interface: perf prints benchmark tables to the console.
+SKIPPED_CRATES = {"perf"}
+# Every crate: errors of the headless crates are shown through tr_error()/tr_rendered(),
+# LanError::key()/detail() and MoonrakerError::key().
 SOURCES = [
-    *(p for p in sorted(APP.rglob("*.rs")) if p.name != "i18n.rs"),
-    ROOT / "crates/gcode/src/model.rs",
-    ROOT / "crates/gcode/src/view.rs",
-    ROOT / "crates/cloud/src/status.rs",
-    ROOT / "crates/cloud/src/control.rs",
-    ROOT / "crates/cloud/src/cover.rs",
-    # Тексти помилок LAN показуються через tr(LanError::key()/detail()).
-    ROOT / "crates/lan/src/error.rs",
-    ROOT / "crates/lan/src/tls.rs",
-    # Помилки Klipper/Moonraker: tr(MoonrakerError::key()).
-    ROOT / "crates/moonraker/src/error.rs",
+    p for p in sorted((ROOT / "crates").glob("*/src/**/*.rs"))
+    if p.relative_to(ROOT).parts[1] not in SKIPPED_CRATES and p != APP / "i18n.rs"
 ]
 CYRILLIC = re.compile(r"[А-Яа-яІіЇїЄєҐґ]")
 RAW = re.compile(r'b?r(#*)"')
 CHAR = re.compile(r"'(\\.[^']*|[^\\'])'")
+ESCAPE = re.compile(r'\\(\n\s*|u\{([0-9A-Fa-f_]+)\}|x([0-9A-Fa-f]{2})|.)', re.S)
+SIMPLE_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "0": "\0"}
+
+
+def unescape(value: str) -> str:
+    """Runtime value of a plain (not raw) Rust string literal: the catalog key is the text the
+    program builds, so `\\n`, `\\"` and a line continuation must not stay as written."""
+    def replace(match: re.Match) -> str:
+        whole, code_point, byte = match.groups()
+        if whole[0] == "\n": return ""
+        if code_point: return chr(int(code_point.replace("_", ""), 16))
+        if byte: return chr(int(byte, 16))
+        return SIMPLE_ESCAPES.get(whole, whole)
+    return ESCAPE.sub(replace, value)
 
 
 def literals(text: str) -> list[tuple[int, int, str]]:
@@ -60,7 +69,7 @@ def literals(text: str) -> list[tuple[int, int, str]]:
             j = i + 1
             while j < n and text[j] != '"':
                 j += 2 if text[j] == "\\" else 1
-            out.append((i, j + 1, text[i + 1:j]))
+            out.append((i, j + 1, unescape(text[i + 1:j])))
             blank(i, j + 1); i = j + 1
         elif char := CHAR.match(text, i):
             blank(i, char.end()); i = char.end()
@@ -68,7 +77,7 @@ def literals(text: str) -> list[tuple[int, int, str]]:
             i += 1
     clean = "".join(code)
     tests = []
-    for match in re.finditer(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*mod\b", clean):
+    for match in re.finditer(r"#\s*\[\s*cfg\s*\((?:[^\]]*\W)?test\b[^\]]*\)\s*\]\s*mod\b", clean):
         opening = clean.find("{", match.end())
         if opening < 0: continue
         depth, j = 1, opening + 1
@@ -86,6 +95,8 @@ def literals(text: str) -> list[tuple[int, int, str]]:
 BYPASS_AFTER = re.compile(r"\s*\.\s*(into|to_string|to_owned)\s*\(\s*\)")
 BYPASS_BEFORE = re.compile(r"(\.child|(?<![\w:])(String|SharedString)\s*::\s*from)\s*\(\s*$")
 TRANSLATED_BEFORE = re.compile(r"(\btr|\btranslated|\btr_format!)\s*\(\s*$")
+# Messages of a panic: an invariant of the code, never shown as interface text.
+PANIC_BEFORE = re.compile(r"(\.expect|\bunreachable!|\bpanic!)\s*\(\s*$")
 # Source keys translated where they are shown, or texts that are not UI.
 BYPASS_ALLOWED = {
     # CloudState::phase stores the Ukrainian source; every view shows tr(&phase).
@@ -132,11 +143,17 @@ def main() -> int:
         for start, _, key in values:
             # These are logger payloads, test-fixture labels, or interpolation
             # arguments; they are not displayed as independently translated text.
-            if key.startswith(("[cloud]", "[lan]", "[klipper]")) or key in {
+            # `SKIP` is the notice of a GPU test without an adapter, `# obn.conf` a comment
+            # written into that file.
+            if key.startswith((
+                "[cloud]", "[lan]", "[klipper]", "[slice]", "[presets]", "SKIP ", "# obn.conf",
+            )) or key in {
                 "сопла", "столу", "Тестовий A1 (фіктивний)",
                 "Потік хмари завершився з помилкою під час закриття",
                 "не стартував потік хмари",
             }:
+                continue
+            if PANIC_BEFORE.search(text[max(0, start - 80):start]):
                 continue
             if CYRILLIC.search(key) and key not in catalog:
                 line = text.count("\n", 0, start) + 1
