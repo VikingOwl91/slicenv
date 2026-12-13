@@ -40,6 +40,8 @@ async-channel = "2"
 notify = "8.2"
 
 sha2 = "0.10"
+# System locale for the language of a first start (already in the tree through gpui).
+sys-locale = "0.3"
 # Системний діалог відкриття з фільтром типів (у gpui PathPromptOptions фільтрів немає).
 # Windows — IFileOpenDialog, macOS — NSOpenPanel, Linux — xdg-desktop-portal через
 # libdbus (dlopen), без GTK і без другої копії ashpd.

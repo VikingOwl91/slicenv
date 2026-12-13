@@ -1,7 +1,9 @@
 # Interface languages
 
 Editor settings (Ctrl+,) → Interface language switches Ukrainian and English
-immediately. The choice is saved in `preferences.json`. Switching refreshes
+immediately. The choice is saved in `preferences.json`. Until a choice is
+saved, the interface follows the system locale: Ukrainian for a Ukrainian
+locale, English for every other one. Switching refreshes
 preset controls without replacing the editable preset or discarding overrides.
 Bambu/Orca labels, enum values and help use the selected English/Ukrainian
 metadata already shipped in the settings catalogs.

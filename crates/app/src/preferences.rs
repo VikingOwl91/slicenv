@@ -63,7 +63,7 @@ impl Default for Preferences {
             mcp_port: 7357,
             theme: theme::ThemeChoice::System,
             omarchy_font: false,
-            language: "uk".into(),
+            language: crate::i18n::system_language().into(),
             zoom_to_cursor: true,
             reverse_zoom: false,
             left_drag_moves: true,
@@ -585,6 +585,7 @@ mod tests {
             Preferences::default()
         );
         assert!(!Preferences::default().wizard_done);
+        assert_eq!(Preferences::default().language, crate::i18n::system_language());
         std::fs::write(&path, br#"{"wizard_done":false}"#).unwrap();
         assert!(!Preferences::load_from(&path).unwrap().wizard_done);
     }

@@ -217,6 +217,7 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "slicer",
+ "sys-locale",
  "tempfile",
  "viewer",
  "winresource",
