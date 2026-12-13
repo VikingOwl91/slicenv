@@ -416,7 +416,8 @@ impl Workspace {
                             this.packages.status = "Скасовано".into();
                         } else {
                             this.packages.status = "Операцію не завершено".into();
-                            this.packages.error = Some(format!("{e:#}"));
+                            let e = crate::i18n::tr_error(&e);
+                            this.packages.error = Some(e.clone());
                             this.toast(ToastKind::Error, crate::tr_format!("Пакети: {e:#}"), cx);
                         }
                     }

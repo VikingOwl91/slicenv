@@ -101,7 +101,7 @@ impl Workspace {
                         .min(self.plates.len().saturating_sub(1));
                     self.sync_plate_scene();
                 }
-                Err(err) => self.error = Some(format!("{err:#}").into()),
+                Err(err) => self.error = Some(crate::i18n::tr_error(&err).into()),
             }
         }
         if self.selected.is_some_and(|key| {
@@ -268,7 +268,7 @@ impl Workspace {
                 self.selected = next;
                 self.project_changed(window, cx);
             }
-            Err(err) => self.toast(ToastKind::Error, format!("{err:#}"), cx),
+            Err(err) => self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
         }
     }
 
@@ -471,7 +471,7 @@ impl Workspace {
                     self.show_plate(i);
                 }
             }
-            Err(err) => self.toast(ToastKind::Error, format!("{err:#}"), cx),
+            Err(err) => self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
         }
     }
 

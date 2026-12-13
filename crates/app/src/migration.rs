@@ -379,7 +379,7 @@ impl Workspace {
                         if slice { this.start_slice(window, cx); }
                         else { this.toast(ToastKind::Success, "Застосовано до відкритого проєкту. Вихідний файл не перезаписано", cx); }
                     }
-                    Err(e) => this.toast(ToastKind::Error, format!("{e:#}"), cx),
+                    Err(e) => this.toast(ToastKind::Error, crate::i18n::tr_error(&e), cx),
                 }
             };
             let fix = Rc::new(fix);

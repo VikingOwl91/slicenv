@@ -1666,7 +1666,7 @@ impl Workspace {
                     cx,
                 );
             }
-            Err(e) => self.toast(ToastKind::Error, format!("{e:#}"), cx),
+            Err(e) => self.toast(ToastKind::Error, crate::i18n::tr_error(&e), cx),
         }
         cx.notify();
     }

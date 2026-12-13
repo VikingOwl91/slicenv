@@ -135,7 +135,7 @@ impl Workspace {
         let plates = match plates {
             Ok(plates) => plates,
             Err(err) => {
-                self.toast(ToastKind::Error, format!("{err:#}"), cx);
+                self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                 return;
             }
         };
@@ -318,7 +318,7 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<AnyElement>
                     cx.listener(move |this, _, _, cx| {
                         this.close_file_menu(cx);
                         if let Err(err) = reveal(&reveal_path) {
-                            this.toast(ToastKind::Error, format!("{err:#}"), cx);
+                            this.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                         }
                     }),
                 ),
