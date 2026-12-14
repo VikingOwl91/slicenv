@@ -354,7 +354,7 @@ impl Workspace {
         }
         if let Err(err) = editor.preset.set(key, value) {
             self.sync_controls(kind, key, window, cx);
-            self.toast(crate::widgets::ToastKind::Error, err.to_string(), cx);
+            self.toast(crate::widgets::ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx);
             return;
         }
         // Людина змінила ключ сама: далі це її правка, а не значення проєкту.
@@ -1196,7 +1196,7 @@ impl Workspace {
                                 ws.activate_engine(Ok(engine), window, cx);
                             }
                         }
-                        Err(err) => ws.toast(ToastKind::Error, format!("{err:#}"), cx),
+                        Err(err) => ws.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
                     }
                 },
             )
@@ -1389,7 +1389,7 @@ impl Workspace {
                 })();
                 match result {
                     Ok(()) => { this.close_modal(cx); this.toast(ToastKind::Success, if delete { "Пресет видалено" } else { "Пресет перейменовано" }, cx); },
-                    Err(err) => this.toast(ToastKind::Error, format!("{err:#}"), cx),
+                    Err(err) => this.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
                 }
             };
             let footer = if delete {

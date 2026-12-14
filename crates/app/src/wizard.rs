@@ -998,7 +998,7 @@ impl Workspace {
             match cloud::obn::set_cloud(true) {
                 Ok(()) => enabled = true,
                 // Вхід відбувся: не повертаємо на форму, а кажемо, чого бракує.
-                Err(e) => error = Some(format!("{e:#}")),
+                Err(e) => error = Some(crate::i18n::tr_error(&e)),
             }
         }
         if after.reconnect {
@@ -1043,7 +1043,7 @@ impl Workspace {
                 self.toast(ToastKind::Info, tr("Ви вийшли з акаунта Bambu на цьому комп’ютері"), cx);
                 self.wizard_check_cloud(window, cx);
             }
-            Err(e) => self.toast(ToastKind::Error, format!("{e:#}"), cx),
+            Err(e) => self.toast(ToastKind::Error, crate::i18n::tr_error(&e), cx),
         }
         cx.notify();
     }
@@ -1063,7 +1063,7 @@ impl Workspace {
             // Робочий потік хмари підхоплює нову сесію одразу — без перезапуску.
             Ok(()) => self.cloud_login_done(nickname.unwrap_or_default(), cx),
             Err(e) => {
-                w.cloud.error = Some(format!("{e:#}").into());
+                w.cloud.error = Some(crate::i18n::tr_error(&e).into());
                 cx.notify();
             }
         }
@@ -1140,7 +1140,7 @@ impl Workspace {
         let server = match cloud::browser_login::Loopback::bind() {
             Ok(server) => server,
             Err(e) => {
-                w.cloud.error = Some(tr(&format!("{e:#}")).into());
+                w.cloud.error = Some(crate::i18n::tr_error(&e).into());
                 cx.notify();
                 return;
             }

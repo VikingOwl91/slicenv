@@ -58,7 +58,7 @@ impl Workspace {
         if let Some(project) = self.project.as_mut() {
             match project.set_plate_locked(number, !locked) {
                 Ok(()) => self.project_changed(window, cx),
-                Err(err) => self.toast(ToastKind::Error, format!("{err:#}"), cx),
+                Err(err) => self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
             }
         }
     }
@@ -74,7 +74,7 @@ impl Workspace {
         if let Some(project) = self.project.as_mut() {
             match project.set_plate_bed_type(number, bed) {
                 Ok(()) => self.project_changed(window, cx),
-                Err(err) => self.toast(ToastKind::Error, format!("{err:#}"), cx),
+                Err(err) => self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
             }
         }
     }

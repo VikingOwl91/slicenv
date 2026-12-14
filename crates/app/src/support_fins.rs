@@ -632,7 +632,7 @@ impl Workspace {
                     }),
                     cx,
                 ),
-                Err(e) => this.toast(ToastKind::Error, format!("Support Fins: {e:#}"), cx),
+                Err(e) => this.toast(ToastKind::Error, format!("Support Fins: {}", crate::i18n::tr_error(&e)), cx),
             },
             cx,
         );

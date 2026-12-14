@@ -781,7 +781,7 @@ impl Workspace {
                                     true,
                                 ) {
                                     Ok(_) => ws.restart_mcp(window, cx),
-                                    Err(e) => ws.toast(ToastKind::Error, e.to_string(), cx),
+                                    Err(e) => ws.toast(ToastKind::Error, crate::i18n::tr_rendered(&e.to_string()), cx),
                                 }
                             }),
                         ),

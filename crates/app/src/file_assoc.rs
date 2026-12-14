@@ -195,6 +195,7 @@ impl crate::workspace::Workspace {
     fn set_file_assoc(&mut self, on: bool, cx: &mut gpui::Context<Self>) {
         let result = if on { register() } else { unregister() };
         if let Err(e) = result {
+            let e = crate::i18n::tr_error(&e);
             self.toast(crate::widgets::ToastKind::Error, crate::tr_format!("Не вдалося змінити типи файлів: {e:#}"), cx);
         }
         cx.notify();

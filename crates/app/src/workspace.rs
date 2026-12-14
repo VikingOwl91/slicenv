@@ -819,7 +819,7 @@ impl Workspace {
             },
             move |this, result, window, cx| match result {
                 Ok((project, plates)) => this.install_with_open_mode(project, plates, path, window, cx),
-                Err(err) => this.error = Some(format!("{err:#}").into()),
+                Err(err) => this.error = Some(crate::i18n::tr_error(&err).into()),
             },
             cx,
         );

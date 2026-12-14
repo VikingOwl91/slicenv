@@ -378,7 +378,7 @@ impl Workspace {
             Err(err) => {
                 *project = backup;
                 self.history_pending = None;
-                self.toast(ToastKind::Error, format!("{err:#}"), cx);
+                self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                 false
             }
         }
@@ -767,7 +767,7 @@ impl Workspace {
                                 Ok(report)
                             },
                         ),
-                        Err(err) => this.toast(ToastKind::Error, format!("{err:#}"), cx),
+                        Err(err) => this.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx),
                     },
                     cx,
                 );
@@ -792,7 +792,7 @@ impl Workspace {
         let report = match apply(&mut staged) {
             Ok(report) => report,
             Err(err) => {
-                self.toast(ToastKind::Error, format!("{err:#}"), cx);
+                self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                 return;
             }
         };

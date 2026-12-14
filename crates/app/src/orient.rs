@@ -88,6 +88,7 @@ impl Workspace {
                     this.project_changed(window, cx);
                 }
                 Err(err) => {
+                    let err = crate::i18n::tr_error(&err);
                     this.error = Some(crate::tr_format!("Автоорієнтація: {err:#}").into());
                 }
             },

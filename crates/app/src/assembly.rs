@@ -305,7 +305,7 @@ impl Workspace {
                                         this.project_changed(window, cx);
                                     }
                                     Some(Err(err)) => {
-                                        this.toast(ToastKind::Error, err.to_string(), cx)
+                                        this.toast(ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx)
                                     }
                                     None => {}
                                 }
@@ -424,7 +424,7 @@ impl Workspace {
                             }
                             let json = serde_json::Value::String(text.clone());
                             if let Err(err) = this.settings_schema.validate(key, &json) {
-                                this.toast(ToastKind::Error, err.to_string(), cx);
+                                this.toast(ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx);
                                 return;
                             }
                             config.insert(key.to_string(), text);
@@ -452,7 +452,7 @@ impl Workspace {
                                 this.preview = None;
                                 cx.notify();
                             }
-                            Err(err) => this.toast(ToastKind::Error, err.to_string(), cx),
+                            Err(err) => this.toast(ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx),
                         }
                     }))
                     .into_any_element();
@@ -582,7 +582,7 @@ impl Workspace {
         let imported = match loaded {
             Ok(v) => v,
             Err(err) => {
-                self.toast(ToastKind::Error, err.to_string(), cx);
+                self.toast(ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx);
                 return;
             }
         };
@@ -731,6 +731,7 @@ impl Workspace {
                     }
                 }
                 if let Some(err) = first_error {
+                    let err = crate::i18n::tr_rendered(&err);
                     let error = crate::tr_format!("Попередній вигляд віднімання: {err:#}");
                     // Під час жесту кожен кадр — новий стан: сповіщення лише про першу помилку.
                     let gesture = this.moving.is_some() || this.gizmo_drag.is_some();
@@ -775,7 +776,7 @@ impl Workspace {
                             .and_then(|n| self.plates.iter().position(|p| p.number == n))
                             .unwrap_or(0);
                     }
-                    Err(err) => self.error = Some(format!("{err:#}").into()),
+                    Err(err) => self.error = Some(crate::i18n::tr_error(&err).into()),
                 }
             }
         }

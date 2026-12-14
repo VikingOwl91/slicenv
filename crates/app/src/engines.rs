@@ -692,7 +692,7 @@ impl Workspace {
         let candidate = match candidate {
             Ok(e) => e,
             Err(e) => {
-                self.toast(ToastKind::Error, format!("{e:#}"), cx);
+                self.toast(ToastKind::Error, crate::i18n::tr_error(&e), cx);
                 return;
             }
         };

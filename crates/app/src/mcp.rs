@@ -144,7 +144,7 @@ impl Workspace {
         match mcp::http::token(&path, false) {
             Ok(token) => self.mcp.token = token,
             Err(err) => {
-                self.mcp.error = Some(err.to_string());
+                self.mcp.error = Some(crate::i18n::tr_rendered(&err.to_string()));
                 cx.notify();
                 return;
             }
@@ -162,7 +162,7 @@ impl Workspace {
         ) {
             Ok(server) => self.mcp.server = Some(server),
             Err(err) => {
-                self.mcp.error = Some(err.to_string());
+                self.mcp.error = Some(crate::i18n::tr_rendered(&err.to_string()));
                 cx.notify();
                 return;
             }

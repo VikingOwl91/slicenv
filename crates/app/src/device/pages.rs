@@ -732,7 +732,7 @@ fn jog_section(cloud: &CloudState, cx: &mut Context<Workspace>) -> gpui::Div {
             let input = sign * if this.cloud.jog_step == 10 { 10 } else { 1 };
             match Jog::new(axis, input) {
                 Ok(jog) => this.control(Control::Jog(jog), cx),
-                Err(err) => this.toast(ToastKind::Error, err.to_string(), cx),
+                Err(err) => this.toast(ToastKind::Error, crate::i18n::tr_rendered(&err.to_string()), cx),
             }
         })
     };

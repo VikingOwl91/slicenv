@@ -217,7 +217,7 @@ impl Workspace {
                 .collect(),
         );
         if let Err(err) = self.preferences.save() {
-            self.toast(ToastKind::Error, format!("{err:#}"), cx);
+            self.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
         }
     }
 
@@ -702,7 +702,7 @@ pub fn library_menu(
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.close_library_menu(cx);
                         if let Err(err) = library::open_folder(&open) {
-                            this.toast(ToastKind::Error, format!("{err:#}"), cx);
+                            this.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                         }
                     }))
                     .into_any_element(),
@@ -716,7 +716,7 @@ pub fn library_menu(
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.close_library_menu(cx);
                     if let Err(err) = crate::file_menu::reveal(&reveal) {
-                        this.toast(ToastKind::Error, format!("{err:#}"), cx);
+                        this.toast(ToastKind::Error, crate::i18n::tr_error(&err), cx);
                     }
                 }))
                 .into_any_element(),

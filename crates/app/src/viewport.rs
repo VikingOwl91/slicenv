@@ -69,7 +69,7 @@ impl Workspace {
                 Ok(Some(ready)) => self.install_frame(ready, window),
                 Ok(None) => {}
                 Err(err) => {
-                    self.error = Some(format!("3D: {err:#}").into());
+                    self.error = Some(format!("3D: {}", crate::i18n::tr_error(&err)).into());
                     self.viewport_failed = true;
                 }
             }
@@ -108,14 +108,14 @@ impl Workspace {
                             Ok(Some(ready)) => self.install_frame(ready, window),
                             Ok(None) => {}
                             Err(err) => {
-                                self.error = Some(format!("3D: {err:#}").into());
+                                self.error = Some(format!("3D: {}", crate::i18n::tr_error(&err)).into());
                                 self.viewport_failed = true;
                             }
                         }
                     }
                     Ok(false) => {} // keep the latest request until the current readback completes
                     Err(err) => {
-                        self.error = Some(format!("3D: {err:#}").into());
+                        self.error = Some(format!("3D: {}", crate::i18n::tr_error(&err)).into());
                         self.viewport_failed = true;
                     }
                 }

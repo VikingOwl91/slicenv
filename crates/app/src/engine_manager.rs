@@ -493,7 +493,7 @@ fn install_release(
                 }
                 let mut on_progress = |done: usize, total: usize| reporter.emit("profiles", Some(done as u64), Some(total as u64));
                 if let Err(e) = crate::profile_fetch::fetch(kind, &version, &wanted, &mut on_progress, cancel) {
-                    profile_error = format!("{e:#}").into();
+                    profile_error = crate::i18n::tr_error(&e).into();
                 }
             }
         }

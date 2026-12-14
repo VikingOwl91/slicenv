@@ -289,7 +289,7 @@ impl Workspace {
                     this.show_preview(toolpath, built, report, open, window, cx)
                 }
                 Err(err) if early => eprintln!("[preview] ранній G-code: {err:#}"),
-                Err(err) => this.error = Some(format!("G-code: {err:#}").into()),
+                Err(err) => this.error = Some(format!("G-code: {}", crate::i18n::tr_error(&err)).into()),
             },
             cx,
         );
