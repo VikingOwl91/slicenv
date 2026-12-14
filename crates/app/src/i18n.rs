@@ -54,6 +54,20 @@ pub fn set_language(code: &str) -> anyhow::Result<()> {
     };
     Ok(())
 }
+/// Interface language for a system locale (`uk-UA`, `de-DE`): Ukrainian for a Ukrainian
+/// locale, English for every other one and when the system reports none.
+fn language_for(locale: Option<&str>) -> &'static str {
+    let primary = locale.and_then(|locale| locale.split(['-', '_']).next());
+    if primary.is_some_and(|primary| primary.eq_ignore_ascii_case("uk")) {
+        "uk"
+    } else {
+        "en"
+    }
+}
+/// Language of a first start, before the user has chosen one in the preferences.
+pub fn system_language() -> &'static str {
+    language_for(sys_locale::get_locale().as_deref())
+}
 pub fn locale() -> settings::Locale {
     if current().read().unwrap().code == "uk" {
         settings::Locale::Uk
@@ -284,6 +298,16 @@ mod tests {
             format_into("Модуль {other:02X}", "Module {other:02X}", "Модуль 0A").unwrap(),
             "Module 0A"
         );
+    }
+    #[test]
+    fn system_locale_selects_ukrainian_or_falls_back_to_english() {
+        for locale in ["uk", "uk-UA", "uk_UA.UTF-8", "UK-ua"] {
+            assert_eq!(language_for(Some(locale)), "uk", "{locale}");
+        }
+        for locale in ["en-US", "de-DE", "ru-UA", "ukx", "C", ""] {
+            assert_eq!(language_for(Some(locale)), "en", "{locale}");
+        }
+        assert_eq!(language_for(None), "en");
     }
     #[test]
     fn embedded_catalog_and_language_paths_are_valid() {
